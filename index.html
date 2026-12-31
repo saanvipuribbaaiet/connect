@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>અમારી સાથે જોડાઓ</title>
+<style>
+  body { font-family: "Noto Sans Gujarati", "Shruti", sans-serif;
+         text-align: center; padding: 40px 20px; max-width: 360px; margin: auto; }
+  input { width: 100%; box-sizing: border-box; font-size: 26px; padding: 14px;
+          text-align: center; letter-spacing: 2px; border: 2px solid #888;
+          border-radius: 10px; }
+  button { width: 100%; margin-top: 16px; padding: 16px; font-size: 20px;
+           border: 0; border-radius: 10px; background: #25D366; color: #fff; }
+  #error { color: #b00020; min-height: 24px; }
+  #note { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h2 id="heading">ચાલો સંપર્કમાં રહીએ</h2>
+  <form id="form">
+    <label for="number">તમારો મોબાઇલ નંબર લખો</label>
+    <input id="number" type="tel" inputmode="numeric" maxlength="10"
+           autocomplete="tel-national" aria-describedby="error">
+    <p id="error" aria-live="polite"></p>
+    <button id="send" type="submit">મોકલો</button>
+  </form>
+  <p id="note">અમે અમારા ઉત્પાદનો વિશે તમારો સંપર્ક કરીશું.</p>
+
+<script>
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbxU_79kqCdtNKyOtYa1-WVgt6O2xvsJdHv44Bhq_8wyIsPRXd1rlj1yRZ4Ax5zsVZ3p/exec";
+  var $ = function (id) { return document.getElementById(id); };
+
+  $("number").addEventListener("input", function () { $("error").textContent = ""; });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var number = $("number").value.replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(number)) {
+      $("error").textContent = "કૃપા કરીને 10 આંકડાનો સાચો મોબાઇલ નંબર લખો.";
+      return;
+    }
+    $("send").disabled = true;
+    $("send").textContent = "મોકલી રહ્યા છીએ...";
+    fetch(LOG_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: new URLSearchParams({ number: number })
+    }).then(function () {
+      $("form").style.display = "none";
+      $("note").style.display = "none";
+      $("heading").textContent = "આભાર! અમે ટૂંક સમયમાં તમારો સંપર્ક કરીશું.";
+    }).catch(function () {
+      $("send").disabled = false;
+      $("send").textContent = "મોકલો";
+      $("error").textContent = "મોકલી શકાયું નથી. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.";
+    });
+  });
+</script>
+</body>
+</html>
